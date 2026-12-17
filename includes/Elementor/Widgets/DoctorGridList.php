@@ -843,7 +843,9 @@ final class DoctorGridList extends AbstractWidget {
 		$letter = $az_show ? $this->request_letter() : '';
 		$query  = trim( wp_strip_all_tags( self::scalar( $raw['q'] ?? '' ) ) );
 
-		$request = SearchRequestFactory::from_array( $raw, $per_page );
+		// Elementor widgets show doctors hidden from search and listings; the
+		// directory script asks for them too, so later pages match this one.
+		$request = SearchRequestFactory::from_array( $raw, $per_page )->with_hidden();
 		$result  = ( new SearchService() )->search( $request );
 
 		// A search result shows the doctor grid alone, as on the archive.
@@ -897,6 +899,7 @@ final class DoctorGridList extends AbstractWidget {
 			'default_sort'  => $default_sort,
 			'uid'           => 'dp-dir-' . (string) $this->get_id(),
 			'rest_base'     => esc_url_raw( rest_url( RouteRegistry::NAMESPACE ) ),
+			'include_hidden' => true,
 			// Sent with every no-reload refresh so the REST route answers in the
 			// language of the page it is refreshing, whatever WPML's URL mode is.
 			'lang'          => Multilingual::current_language(),

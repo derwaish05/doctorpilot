@@ -406,6 +406,20 @@ final class FieldRegistry {
 			),
 			self::def(
 				array(
+					'key'         => self::META_PREFIX . 'is_listing_hidden',
+					'group'       => 'profile',
+					'type'        => 'bool',
+					'input'       => 'checkbox',
+					'sanitize'    => 'bool',
+					'box'         => 'listing_flags',
+					'public'      => false,
+					'elementor'   => false,
+					'label'       => __( 'Hide from search and listings', 'doctorpilot' ),
+					'description' => __( 'Leaves this doctor out of search results, suggestions, the doctor archive and department, specialty and symptom pages. The profile stays published, and Elementor doctor widgets still show the doctor.', 'doctorpilot' ),
+				)
+			),
+			self::def(
+				array(
 					'key'         => self::META_PREFIX . 'visit_dates',
 					'group'       => 'profile',
 					'sanitize'    => 'text',

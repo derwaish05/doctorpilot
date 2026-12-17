@@ -97,6 +97,16 @@ final class SearchRequest {
 	private ?bool $international;
 
 	/**
+	 * Whether doctors flagged "Hide from search and listings" are candidates.
+	 *
+	 * Never read from a visitor's query string by the factory: only a caller
+	 * that renders an Elementor widget opts in, through `with_hidden()`.
+	 *
+	 * @var bool
+	 */
+	private bool $include_hidden = false;
+
+	/**
 	 * Sort value.
 	 *
 	 * @var string
@@ -278,6 +288,30 @@ final class SearchRequest {
 	}
 
 	/**
+	 * Whether hidden doctors are included.
+	 *
+	 * @return bool
+	 */
+	public function include_hidden(): bool {
+		return $this->include_hidden;
+	}
+
+	/**
+	 * A copy of this request that also returns hidden doctors.
+	 *
+	 * Used by the Elementor doctor widgets, which show every published doctor
+	 * whatever the listing flag says.
+	 *
+	 * @return self
+	 */
+	public function with_hidden(): self {
+		$copy                 = clone $this;
+		$copy->include_hidden = true;
+
+		return $copy;
+	}
+
+	/**
 	 * A stable, canonical signature used for caching and URL comparison.
 	 *
 	 * @return string
@@ -294,6 +328,7 @@ final class SearchRequest {
 			's'    => $this->sort,
 			'pg'   => $this->page,
 			'pp'   => $this->per_page,
+			'hid'  => $this->include_hidden,
 		);
 
 		return md5( (string) wp_json_encode( $data ) );

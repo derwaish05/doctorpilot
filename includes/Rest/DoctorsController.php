@@ -115,6 +115,13 @@ final class DoctorsController {
 
 		$search_request = SearchRequestFactory::from_array( $request->get_params(), $per_page );
 
+		// Sent only by an Elementor Doctor Grid / List widget, which shows
+		// doctors hidden from search and listings. Part of the signature, so
+		// the cache keeps the two result sets apart.
+		if ( rest_sanitize_boolean( $request->get_param( 'include_hidden' ) ) ) {
+			$search_request = $search_request->with_hidden();
+		}
+
 		$cache_key = SearchCache::key( $search_request, 'doctors' );
 		$cached    = SearchCache::get( $cache_key );
 		if ( null !== $cached ) {
@@ -255,6 +262,12 @@ final class DoctorsController {
 				'type'              => 'integer',
 				'required'          => false,
 				'sanitize_callback' => 'absint',
+			),
+			// Sent by the Elementor Doctor Grid / List widget only.
+			'include_hidden' => array(
+				'type'     => 'boolean',
+				'required' => false,
+				'default'  => false,
 			),
 		);
 	}

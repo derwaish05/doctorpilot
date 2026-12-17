@@ -673,6 +673,8 @@ final class DoctorCarousel extends AbstractWidget {
 		$limit   = max( 1, min( self::MAX_ITEMS, (int) ( $settings['limit'] ?? 12 ) ) );
 
 		$request = SearchRequestFactory::from_array( $this->request_args( $settings ), $limit );
+		// Elementor widgets show doctors hidden from search and listings.
+		$request = $request->with_hidden();
 		$result  = ( new SearchService() )->search( $request );
 
 		$view  = new DoctorView();

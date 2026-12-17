@@ -159,6 +159,7 @@ $dp_state_url = static function ( array $args ): string {
 	data-layout="<?php echo esc_attr( $dp_layout ); ?>"
 	data-columns="<?php echo esc_attr( (string) $dp_columns ); ?>"
 	data-per-page="<?php echo esc_attr( (string) $data['per_page'] ); ?>"
+	data-include-hidden="<?php echo empty( $data['include_hidden'] ) ? '0' : '1'; ?>"
 	data-default-sort="<?php echo esc_attr( (string) $data['default_sort'] ); ?>"
 	data-index-modes="<?php echo esc_attr( implode( ',', (array) $data['index_modes'] ) ); ?>"
 	data-index-params="<?php echo esc_attr( (string) wp_json_encode( (array) $data['index_params'] ) ); ?>"

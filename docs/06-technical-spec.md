@@ -175,6 +175,7 @@ The registry powers admin fields, meta registration, validation, public serializ
 | Gender | Post meta | `_doctorpilot_gender` | Free |
 | Featured | Post meta | `_doctorpilot_is_featured` bool | Free |
 | International doctor | Post meta | `_doctorpilot_is_international` bool | Free |
+| Hide from search and listings | Post meta | `_doctorpilot_is_listing_hidden` bool, not public (not in card/REST payloads or Elementor tags). A missing row counts as visible. Excluded via `CandidateRepository::visible_clause()` unless the `SearchRequest` was built with `with_hidden()`; see FR-016c | Free |
 | Upcoming visit dates | Post meta | `_doctorpilot_visit_dates` free text; on the full view only, rendered by the Page Header for international doctors | Free |
 | Years of experience | Post meta | `_doctorpilot_years_experience` non-negative int | Free |
 | Manual order | Post meta | `_doctorpilot_manual_order` bounded non-negative int | Free |
@@ -358,6 +359,7 @@ publicly cached. Bounded `per_page` and `exclude[]` prevent abuse.
 | `page` | int `1` | min 1; reject unreasonable offsets |
 | `per_page` | int `12` | min 1, max 48; falls back to the site's General → per-page setting when omitted |
 
+| `include_hidden` | bool `false` | `GET /doctors` only. Sent by the Elementor Doctor Grid / List widget (`data-include-hidden="1"` → `directory.js`) so its later pages keep doctors flagged `is_listing_hidden`. `SearchRequestFactory::from_array()` never reads it, so a page's query string cannot lift the flag; widgets and the controller call `SearchRequest::with_hidden()`. It is part of the request signature (`hid`), so cached results stay separate |
 `per_page` is honoured on `GET /doctors` so a caller with its own page size (for
 example an Elementor Doctor Grid/List widget) returns the same number of results
 from its server-rendered first paint and its later no-reload requests. The value

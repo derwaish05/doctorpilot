@@ -98,6 +98,29 @@ final class CandidateRepository {
 	}
 
 	/**
+	 * Meta clause matching doctors that are not hidden from listings.
+	 *
+	 * A doctor saved before the flag existed has no row at all, so a missing
+	 * key counts as visible.
+	 *
+	 * @return array<int|string, mixed>
+	 */
+	public static function visible_clause(): array {
+		return array(
+			'relation' => 'OR',
+			array(
+				'key'     => FieldRegistry::META_PREFIX . 'is_listing_hidden',
+				'value'   => '1',
+				'compare' => '!=',
+			),
+			array(
+				'key'     => FieldRegistry::META_PREFIX . 'is_listing_hidden',
+				'compare' => 'NOT EXISTS',
+			),
+		);
+	}
+
+	/**
 	 * Build the tax_query from taxonomy filters.
 	 *
 	 * @param SearchRequest $request Search request.
@@ -130,6 +153,13 @@ final class CandidateRepository {
 	 */
 	private function meta_query( SearchRequest $request ): array {
 		$clauses = array();
+
+		// Doctors flagged "Hide from search and listings" are left out of the
+		// search page, the archive and the taxonomy pages; only the Elementor
+		// widgets opt back in.
+		if ( ! $request->include_hidden() ) {
+			$clauses[] = self::visible_clause();
+		}
 
 		if ( '' !== $request->gender() ) {
 			$clauses[] = array(

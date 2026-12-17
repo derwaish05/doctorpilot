@@ -6,6 +6,15 @@ versioning.
 
 ## [Unreleased]
 
+### Added
+- **Hide a doctor from search and listings.** The doctor editor's Listing
+  flags has a "Hide from search and listings" checkbox
+  (`_doctorpilot_is_listing_hidden`). A flagged doctor is left out of search
+  results and suggestions, the doctor archive, department, specialty and
+  symptom pages, the archive's A–Z name list and the site search. The profile
+  stays published, and the Elementor doctor widgets (Grid / List, Carousel,
+  Doctor Index) still show the doctor.
+
 ### Changed
 - **Search results show the doctor grid alone.** On the doctor archive and the
   Doctor Grid / List widget, the A–Z index closes once a search is applied —

@@ -152,7 +152,7 @@ final class DirectoryRenderer {
 		$selected = array();
 		foreach ( $index_modes as $mode ) {
 			$indexes[ $mode ]  = 'name' === $mode
-				? $self->browse_name_index( $az_show, true, $request->sort() )
+				? $self->browse_name_index( $az_show, true, $request->sort(), false, false )
 				: $self->browse_term_index( $mode, $az_show, $request->sort() );
 			$selected[ $mode ] = self::first_slug( $raw[ self::INDEX_MODES[ $mode ] ] ?? '' );
 		}

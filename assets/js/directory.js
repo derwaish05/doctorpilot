@@ -186,6 +186,8 @@
 		this.layout = root.getAttribute( 'data-layout' ) || 'grid';
 		this.columns = root.getAttribute( 'data-columns' ) || '3';
 		this.perPage = parseInt( root.getAttribute( 'data-per-page' ), 10 ) || 12;
+		// An Elementor widget also lists doctors hidden from search and listings.
+		this.includeHidden = root.getAttribute( 'data-include-hidden' ) === '1';
 		this.defaultSort = root.getAttribute( 'data-default-sort' ) || 'name';
 		this.indexModes = ( root.getAttribute( 'data-index-modes' ) || '' ).split( ',' ).filter( Boolean );
 		this.indexParams = parseParams( root.getAttribute( 'data-index-params' ) );
@@ -814,6 +816,10 @@
 
 		if ( this.lang ) {
 			query.lang = this.lang;
+		}
+
+		if ( this.includeHidden ) {
+			query.include_hidden = 1;
 		}
 
 		return fetch( this.restBase + '/doctors?' + toQuery( query ), {

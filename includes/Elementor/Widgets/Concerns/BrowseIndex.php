@@ -16,6 +16,7 @@ declare( strict_types=1 );
 
 namespace BrainStudioz\DoctorPilot\Elementor\Widgets\Concerns;
 
+use BrainStudioz\DoctorPilot\Application\Search\CandidateRepository;
 use BrainStudioz\DoctorPilot\Fields\FieldRegistry;
 use BrainStudioz\DoctorPilot\PostTypes\DoctorPostType;
 use BrainStudioz\DoctorPilot\Support\Multilingual;
@@ -119,24 +120,30 @@ trait BrowseIndex {
 	 * @param bool   $subtitle Whether a per-doctor subtitle is rendered.
 	 * @param string $sort     'name' (default) or 'name_desc'.
 	 * @param bool   $facets   Whether each entry carries its gender and languages.
+	 * @param bool   $include_hidden Whether doctors hidden from search and listings are listed.
+	 *                               True for the Elementor widgets, false for the archive.
 	 * @return array<string, mixed>
 	 */
-	private function browse_name_index( bool $az_show, bool $subtitle = false, string $sort = 'name', bool $facets = false ): array {
+	private function browse_name_index( bool $az_show, bool $subtitle = false, string $sort = 'name', bool $facets = false, bool $include_hidden = true ): array {
 		// Both flags pull the same caches, so either one priming them is enough.
 		$prime = $subtitle || $facets;
 
-		$query = new \WP_Query(
-			array(
-				'post_type'              => DoctorPostType::POST_TYPE,
-				'post_status'            => 'publish',
-				'posts_per_page'         => self::browse_cap(),
-				'orderby'                => 'title',
-				'order'                  => 'ASC',
-				'ignore_sticky_posts'    => true,
-				'update_post_meta_cache'  => $prime,
-				'update_post_term_cache'  => $prime,
-			)
+		$args = array(
+			'post_type'              => DoctorPostType::POST_TYPE,
+			'post_status'            => 'publish',
+			'posts_per_page'         => self::browse_cap(),
+			'orderby'                => 'title',
+			'order'                  => 'ASC',
+			'ignore_sticky_posts'    => true,
+			'update_post_meta_cache' => $prime,
+			'update_post_term_cache' => $prime,
 		);
+
+		if ( ! $include_hidden ) {
+			$args['meta_query'] = array( CandidateRepository::visible_clause() ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Bounded index.
+		}
+
+		$query = new \WP_Query( $args );
 
 		$items = array();
 		foreach ( $query->posts as $post ) {

@@ -55,6 +55,8 @@ final class SuggestionService {
 				'fields'           => 'ids',
 				'no_found_rows'    => true,
 				'suppress_filters' => false,
+				// Doctors hidden from search and listings are never suggested.
+				'meta_query'       => array( CandidateRepository::visible_clause() ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Bounded by limit.
 			)
 		);
 		foreach ( (array) $doctors as $doctor_id ) {

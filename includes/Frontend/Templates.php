@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace BrainStudioz\DoctorPilot\Frontend;
 
+use BrainStudioz\DoctorPilot\Application\Search\CandidateRepository;
 use BrainStudioz\DoctorPilot\PostTypes\DoctorPostType;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -31,6 +32,46 @@ final class Templates {
 	 */
 	public function register(): void {
 		add_filter( 'template_include', array( $this, 'template_include' ) );
+		add_action( 'pre_get_posts', array( $this, 'exclude_hidden_doctors' ) );
+	}
+
+	/**
+	 * Leave doctors flagged "Hide from search and listings" out of the main
+	 * query on the site search, the doctor archive and doctor taxonomy pages.
+	 *
+	 * The directory on those pages runs its own query (see
+	 * `CandidateRepository`); this keeps WordPress's own search results and
+	 * the main query that themes and SEO plugins read in step with it. The
+	 * clause matches any post without the flag, so a mixed-type site search
+	 * keeps its pages and posts.
+	 *
+	 * @param \WP_Query $query Query being prepared.
+	 * @return void
+	 */
+	public function exclude_hidden_doctors( \WP_Query $query ): void {
+		if ( is_admin() || ! $query->is_main_query() ) {
+			return;
+		}
+
+		$listing = $query->is_search() || $query->is_post_type_archive( DoctorPostType::POST_TYPE );
+		if ( ! $listing ) {
+			foreach ( \BrainStudioz\DoctorPilot\Taxonomies\Taxonomies::all() as $taxonomy ) {
+				if ( $query->is_tax( $taxonomy ) ) {
+					$listing = true;
+					break;
+				}
+			}
+		}
+
+		if ( ! $listing ) {
+			return;
+		}
+
+		$meta_query = $query->get( 'meta_query' );
+		$meta_query = is_array( $meta_query ) ? $meta_query : array();
+		$meta_query[] = CandidateRepository::visible_clause();
+
+		$query->set( 'meta_query', $meta_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Listing pages only.
 	}
 
 	/**

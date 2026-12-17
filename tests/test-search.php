@@ -140,6 +140,45 @@ final class Test_DoctorPilot_Search extends WP_UnitTestCase {
 		$this->assertSame( 1, $result['total'] );
 	}
 
+	public function test_hidden_doctors_are_left_out_of_search_by_default(): void {
+		$visible = $this->make_doctor( 'Dr. Visible' );
+		$hidden  = $this->make_doctor( 'Dr. Hidden' );
+		update_post_meta( $hidden, FieldRegistry::META_PREFIX . 'is_listing_hidden', 1 );
+
+		$result = ( new SearchService() )->search( SearchRequestFactory::from_array( array(), 12 ) );
+
+		$this->assertSame( array( $visible ), $result['ids'] );
+	}
+
+	public function test_hidden_flag_cannot_be_lifted_from_the_query_string(): void {
+		$this->make_doctor( 'Dr. Visible' );
+		$hidden = $this->make_doctor( 'Dr. Hidden' );
+		update_post_meta( $hidden, FieldRegistry::META_PREFIX . 'is_listing_hidden', 1 );
+
+		$request = SearchRequestFactory::from_array( array( 'include_hidden' => '1' ), 12 );
+
+		$this->assertFalse( $request->include_hidden() );
+		$this->assertNotContains( $hidden, ( new SearchService() )->search( $request )['ids'] );
+	}
+
+	public function test_widget_requests_include_hidden_doctors(): void {
+		$visible = $this->make_doctor( 'Dr. Visible' );
+		$hidden  = $this->make_doctor( 'Dr. Hidden' );
+		update_post_meta( $hidden, FieldRegistry::META_PREFIX . 'is_listing_hidden', 1 );
+
+		$plain   = SearchRequestFactory::from_array( array(), 12 );
+		$request = $plain->with_hidden();
+		$ids     = ( new SearchService() )->search( $request )['ids'];
+
+		sort( $ids );
+		$expected = array( $visible, $hidden );
+		sort( $expected );
+
+		$this->assertSame( $expected, $ids );
+		$this->assertFalse( $plain->include_hidden(), 'with_hidden() must not change the original request.' );
+		$this->assertNotSame( $plain->signature(), $request->signature(), 'Hidden doctors need their own cache key.' );
+	}
+
 	public function test_exact_name_outranks_specialty_match(): void {
 		$name_match      = $this->make_doctor( 'Cardiology', '' );
 		$specialty_match = $this->make_doctor( 'Dr. Jane Smith', 'Cardiology' );

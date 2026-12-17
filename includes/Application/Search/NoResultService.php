@@ -89,6 +89,8 @@ final class NoResultService {
 				'no_found_rows'  => true,
 				'meta_key'       => FieldRegistry::META_PREFIX . 'is_featured', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 				'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+				// Shown on the search page, so hidden doctors stay out.
+				'meta_query'     => array( CandidateRepository::visible_clause() ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 			)
 		);
 
